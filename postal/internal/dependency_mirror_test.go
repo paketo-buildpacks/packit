@@ -82,7 +82,7 @@ func testDependencyMirror(t *testing.T, context spec.G, it spec.S) {
 				})
 
 				it("finds the mirror matching the specific hostname in the given uri", func() {
-					boundDependency, err := resolver.FindDependencyMirror("https://some-github.com-uri/dep.tgz", "some-platform-dir")
+					boundDependency, err := resolver.FindDependencyMirror("https://github.com/dep.tgz", "some-platform-dir")
 					Expect(err).ToNot(HaveOccurred())
 					Expect(bindingResolver.ResolveCall.Receives.Typ).To(Equal("dependency-mirror"))
 					Expect(bindingResolver.ResolveCall.Receives.Provider).To(BeEmpty())
@@ -113,7 +113,7 @@ func testDependencyMirror(t *testing.T, context spec.G, it spec.S) {
 				})
 
 				it("finds the mirror matching the specific hostname in the given uri", func() {
-					boundDependency, err := resolver.FindDependencyMirror("https://some-nodejs.org-uri.com/dep.tgz", "some-platform-dir")
+					boundDependency, err := resolver.FindDependencyMirror("https://nodejs.org/dep.tgz", "some-platform-dir")
 					Expect(err).ToNot(HaveOccurred())
 					Expect(bindingResolver.ResolveCall.Receives.Typ).To(Equal("dependency-mirror"))
 					Expect(bindingResolver.ResolveCall.Receives.Provider).To(BeEmpty())
@@ -228,13 +228,13 @@ func testDependencyMirror(t *testing.T, context spec.G, it spec.S) {
 				})
 
 				it("finds the mirror matching the specific hostname in the given uri", func() {
-					boundDependency, err := resolver.FindDependencyMirror("https://some-github.com-uri/dep.tgz", "some-platform-dir")
+					boundDependency, err := resolver.FindDependencyMirror("https://github.com/dep.tgz", "some-platform-dir")
 					Expect(err).ToNot(HaveOccurred())
 					Expect(boundDependency).To(Equal("https://mirror.example.org/public-github/dep.tgz"))
 				})
 
 				it("properly decodes the hostname", func() {
-					boundDependency, err := resolver.FindDependencyMirror("https://testing.123-abc-uri/dep.tgz", "some-platform-dir")
+					boundDependency, err := resolver.FindDependencyMirror("https://testing.123-abc/dep.tgz", "some-platform-dir")
 					Expect(err).ToNot(HaveOccurred())
 					Expect(boundDependency).To(Equal("https://mirror.example.org/testing/dep.tgz"))
 				})
@@ -256,8 +256,14 @@ func testDependencyMirror(t *testing.T, context spec.G, it spec.S) {
 					Expect(boundDependency).To(Equal(""))
 				})
 
+				it("does not match a hostname contained in a different domain", func() {
+					boundDependency, err := resolver.FindDependencyMirror("https://mirror-github.com/dep.tgz", "some-platform-dir")
+					Expect(err).ToNot(HaveOccurred())
+					Expect(boundDependency).To(Equal(""))
+				})
+
 				it("finds the mirror matching the specific hostname in the given uri", func() {
-					boundDependency, err := resolver.FindDependencyMirror("https://some-github.com-uri/dep.tgz", "some-platform-dir")
+					boundDependency, err := resolver.FindDependencyMirror("https://github.com/dep.tgz", "some-platform-dir")
 					Expect(err).ToNot(HaveOccurred())
 					Expect(boundDependency).To(Equal("https://mirror.example.org/public-github/dep.tgz"))
 				})
