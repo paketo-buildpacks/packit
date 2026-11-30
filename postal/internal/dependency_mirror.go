@@ -104,17 +104,17 @@ func (d DependencyMirrorResolver) findMirrorFromEnv(uri string) (string, error) 
 		key := pair[0]
 		value := pair[1]
 
-		if !strings.Contains(key, DefaultMirror) {
-			continue
-		}
-
 		if key == DefaultMirror {
 			mirrors["default"] = value
 			continue
 		}
 
+		hostname, ok := strings.CutPrefix(key, NonDefaultMirrorPrefix)
+		if !ok {
+			continue
+		}
+
 		// convert key
-		hostname := strings.SplitN(key, NonDefaultMirrorPrefix, 2)[1]
 		hostname = strings.ReplaceAll(strings.ReplaceAll(hostname, "__", "-"), "_", ".")
 		hostname = strings.ToLower(hostname)
 		mirrors[hostname] = value
