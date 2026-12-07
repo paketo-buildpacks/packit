@@ -208,6 +208,22 @@ func testDependencyMirror(t *testing.T, context spec.G, it spec.S) {
 					Expect(err).ToNot(HaveOccurred())
 					Expect(boundDependency).To(Equal("https://mirror.example.org/some-uri.com/dep.tgz"))
 				})
+
+				context("when an unrelated environment variable contains the mirror name", func() {
+					it.Before(func() {
+						Expect(os.Setenv("BP_DEPENDENCY_MIRRORS", "https://unrelated.example.org"))
+					})
+
+					it.After(func() {
+						Expect(os.Unsetenv("BP_DEPENDENCY_MIRRORS"))
+					})
+
+					it("ignores the unrelated variable", func() {
+						boundDependency, err := resolver.FindDependencyMirror("https://some-uri.com/dep.tgz", "some-platform-dir")
+						Expect(err).ToNot(HaveOccurred())
+						Expect(boundDependency).To(Equal("https://mirror.example.org/some-uri.com/dep.tgz"))
+					})
+				})
 			})
 
 			context("given environment variables for a default mirror and specific hostname mirrors", func() {
