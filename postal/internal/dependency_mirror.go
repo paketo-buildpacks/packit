@@ -119,7 +119,8 @@ func (d DependencyMirrorResolver) findMirrorFromEnv(uri string) (string, error) 
 		hostname = strings.ToLower(hostname)
 		mirrors[hostname] = value
 
-		if !strings.Contains(uri, hostname) {
+		uriURL, err := url.Parse(uri)
+		if err != nil || !strings.EqualFold(uriURL.Hostname(), hostname) {
 			continue
 		}
 
@@ -158,7 +159,8 @@ func (d DependencyMirrorResolver) findMirrorFromBinding(uri, platformDir string)
 			continue
 		}
 
-		if !strings.Contains(uri, hostname) {
+		uriURL, parseErr := url.Parse(uri)
+		if parseErr != nil || !strings.EqualFold(uriURL.Hostname(), hostname) {
 			continue
 		}
 
